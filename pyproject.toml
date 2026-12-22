@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "matplotlib>=3.7", "Pillow>=10"]
 
 [project.optional-dependencies]
-example = ["synthonor>=0.2.0", "rdkit>=2024.9", "umap-learn>=0.5.7,<0.6", "torch>=2.2", "scikit-learn>=1.3"]
+example = ["synthonor>=0.3.0", "rdkit>=2024.9", "umap-learn>=0.5.7,<0.6", "torch>=2.2", "scikit-learn>=1.3"]
 gpu = ["torch>=2.2"]
 test = ["pytest>=7"]
 

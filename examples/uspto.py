@@ -1,4 +1,4 @@
-"""Freedom slice: product UMAP -> cached-synthon model -> streaming histogram.
+"""USPTO demo: product UMAP -> cached-synthon model -> streaming histogram.
 
 This is a small reproducible demonstration, not the production-trained weights.
 Uses only installed packages and synthonor's bundled example resources.
@@ -34,7 +34,7 @@ from synthonmap.recipes import RecipeSpace
 
 def load_space():
     tsv = Path(example_space_path()).read_bytes()
-    schemas = resources.files("synthonor.data").joinpath("synthon_space_1M.reactions.tsv").read_bytes()
+    schemas = resources.files("synthonor.data").joinpath("uspto_demo_1m_v1.reactions.tsv").read_bytes()
     rows = list(csv.DictReader(io.StringIO(tsv.decode()), delimiter="\t"))
     definitions = {r["reaction_id"]: r for r in csv.DictReader(io.StringIO(schemas.decode()), delimiter="\t")}
     groups = {}
@@ -59,7 +59,7 @@ def load_space():
     fingerprints = np.zeros((len(molecules), 2048), dtype=np.uint8)
     for i, mol in enumerate(molecules[1:], 1):
         fingerprints[i] = fp.GetFingerprintAsNumPy(mol)
-    provenance = dict(resource="synthonor.data/synthon_space_1M.tsv", rows=len(rows), reactions=len(names),
+    provenance = dict(resource="synthonor.data/uspto_demo_1m_v1.tsv", rows=len(rows), reactions=len(names),
                       tsv_sha256=hashlib.sha256(tsv).hexdigest(), schemas_sha256=hashlib.sha256(schemas).hexdigest())
     return RecipeSpace(routes), reactions, molecules, fingerprints, fp, provenance
 
@@ -257,7 +257,7 @@ def render(args, loaded, device):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=Path("results/freedom"))
+    parser.add_argument("--out", type=Path, default=Path("results/uspto-v1"))
     parser.add_argument("--stage", choices=["all", "fit", "render"], default="all")
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     parser.add_argument("--train", type=int, default=3000)
