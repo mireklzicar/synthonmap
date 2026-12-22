@@ -8,12 +8,11 @@ This repository extracts the computational core of the SynthonMap product-densit
 experiment. It has no web server, UI, Deep Zoom, tile pyramid, or private database
 requirement.
 
-[![SynthonMap demo showing a product-density map and a selected product with its synthons](docs/synthonmap-demo.png)](https://synthonmap.mireklzicar.com/)
 
 *The [interactive demo](https://synthonmap.mireklzicar.com/) uses this rendering approach with a full visualization UI.*
 
 The core accepts any batches of `(x, y)` coordinates. An optional worked example
-uses the Freedom slice bundled with [synthonor](https://github.com/mireklzicar/synthonor):
+uses the USPTO demo bundled with [synthonor](https://github.com/mireklzicar/synthonor):
 assemble a small training set, fit a product UMAP, learn a reaction-aware coordinate
 model from synthons, cache the synthon representations, and stream predictions
 directly into a histogram. No molecule assembly is needed during that last pass.
@@ -57,13 +56,13 @@ The example discovers bounds with a first pass, resets its RNG, and replays the
 identical batches for the count pass. This retains the tails without saving all
 coordinates. See [the algorithm and scaling notes](docs/algorithm.md).
 
-## Worked Freedom example
+## Worked USPTO example
 
 ```bash
 pip install -e '.[example]'
-python examples/freedom.py --out results/freedom
+python examples/uspto.py --out results/uspto-v1
 # Optional: same example with CUDA student training, inference and accumulation
-python examples/freedom.py --device cuda --out results/freedom-cuda
+python examples/uspto.py --device cuda --out results/uspto-v1-cuda
 ```
 
 Default settings: 3,000 UMAP training products, 400 validation products, 400 test
@@ -71,8 +70,8 @@ products, 1,500 student optimizer steps, and **1,000,000 sampled coordinates** o
 a 2,048 × 2,048 grid. UMAP runs on CPU in this portable example. CUDA is optional;
 its speed and floating-point results depend on the device and package versions.
 
-The input is `synthonor`'s installed `synthon_space_1M.tsv` and matching reaction
-table: **6,273 synthon rows, 42 reactions, 990,829 raw Cartesian combinations**.
+The input is `synthonor`'s installed `uspto_demo_1m_v1.tsv` and matching reaction
+table: **11,570 synthon rows, 32 groups, 1,000,000 raw Cartesian combinations**.
 They are loaded from the installed package, not copied from a licensed full-space
 release or fetched from an internal service. The report records both file hashes.
 
@@ -92,8 +91,8 @@ release or fetched from an internal service. The report records both file hashes
 To reuse the fitted model at a different draw count or resolution:
 
 ```bash
-python examples/freedom.py --stage render --device cuda \
-  --out results/freedom-cuda --draws 10000000 --size 4096
+python examples/uspto.py --stage render --device cuda \
+  --out results/uspto-v1-cuda --draws 10000000 --size 4096
 ```
 
 Rendering replaces count/image outputs in that directory, retaining the model.
@@ -103,7 +102,6 @@ Outputs include `model.pt`, `training-products.npz`, teacher/student coordinates
 `fit.json` (parameters, source hashes, versions, validation history and test recall),
 `counts.npy`, coarsened counts/areas, three PNGs, and `render.json` (bounds, count
 conservation, sampling seed, model hash and timings). Generated data are gitignored.
-[The recorded worked run](docs/worked-example.md) reports the actual measured results.
 
 ## What the histogram means
 
@@ -142,7 +140,7 @@ research pipeline lives in `navigator-constellations-ui`; the library distills i
 streamed accumulation, image-axis convention, count-preserving reduction,
 log-density transfer, and cached reaction-aware model into independent modules.
 
-`synthonor` is optional and supplies the example resources. Its search engine is
+`synthonor>=0.3.0` is optional and supplies the example resources. Its search engine is
 not required for rendering, nor are its approximate OR fingerprints substituted
 for the example's assembled-product teacher fingerprints.
 
